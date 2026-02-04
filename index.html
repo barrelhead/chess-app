@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Digital Chess Competition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header .game-info {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .current-turn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+        }
+
+        .current-turn.white-turn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .current-turn h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .current-turn .player-name {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .last-move {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .last-move .label {
+            font-size: 12px;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+
+        .last-move .move-details {
+            font-size: 16px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .last-move .timestamp {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+
+        .team-section {
+            margin-bottom: 20px;
+        }
+
+        .team-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .team-header .circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .team-header .circle.white {
+            background: white;
+            border: 2px solid #2d3748;
+        }
+
+        .team-header .circle.black {
+            background: #2d3748;
+        }
+
+        .player-list {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .player-item {
+            padding: 12px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .player-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .player-item.active {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.4);
+        }
+
+        .player-item .player-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .player-item .number {
+            width: 24px;
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+            color: #4a5568;
+        }
+
+        .player-item.active .number {
+            background: white;
+            color: #d63031;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin-bottom: 15px;
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:active {
+            background: #f7fafc;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .verified {
+            background: #d4edda;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #155724;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+        }
+
+        .admin-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .admin-btn {
+            background: #718096;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .roster-manager {
+            margin-top: 20px;
+        }
+
+        .roster-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .roster-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .roster-input button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .player-tag {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .player-tag .remove {
+            margin-left: 8px;
+            color: #e53e3e;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>♟️ Digital Chess Competition</h1>
+            <div class="game-info" id="gameInfo">Game #1 - Move 0</div>
+        </div>
+
+        <div class="content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="number" id="gameNumber">1</div>
+                    <div class="label">Game #</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="moveCount">0</div>
+                    <div class="label">Moves</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="dayCount">1</div>
+                    <div class="label">Days</div>
+                </div>
+            </div>
+
+            <div id="currentTurnSection" class="current-turn">
+                <h2>⚪ WHITE's Turn</h2>
+                <div class="player-name">Setup Teams</div>
+                <button class="btn btn-primary" onclick="showLogMove()">LOG YOUR MOVE</button>
+            </div>
+
+            <div id="lastMoveSection" class="last-move" style="display: none;">
+                <div class="label">Last Move</div>
+                <div class="move-details" id="lastMoveDetails">No moves yet</div>
+                <div class="timestamp" id="lastMoveTime"></div>
+            </div>
+
+            <div class="team-section">
+                <div class="team-header">
+                    <div class="circle white"></div>
+                    WHITE TEAM QUEUE
+                </div>
+                <div class="player-list" id="whiteTeam">
+                    <div style="padding: 20px; text-align: center; color: #a0aec0;">
+                        No players yet - Set up teams in Admin
+                    </div>
+                </div>
+            </div>
+
+            <div class="team-section">
+                <div class="team-header">
+                    <div class="circle black"></div>
+                    BLACK TEAM QUEUE
+                </div>
+                <div class="player-list" id="blackTeam">
+                    <div style="padding: 20px; text-align: center; color: #a0aec0;">
+                        No players yet - Set up teams in Admin
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <button class="admin-btn" onclick="showAdmin()">⚙️ Admin Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Move Modal -->
+    <div id="logMoveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Log Your Move</div>
+            
+            <div class="form-group">
+                <label>Your Name</label>
+                <select id="playerSelect" onchange="verifyPlayer()">
+                    <option value="">Select your name...</option>
+                </select>
+                <div id="playerVerified" style="display: none;" class="verified">
+                    ✓ Verified - It's your turn!
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Describe Your Move</label>
+                <textarea id="moveDescription" placeholder="e.g., 'Knight to f3' or 'Nf3'"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="closeLogMove()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitMove()">Submit Move</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Admin Panel</div>
+
+            <div class="roster-manager">
+                <h3 style="margin-bottom: 15px; color: #2d3748;">White Team Roster</h3>
+                <div class="roster-input">
+                    <input type="text" id="whitePlayerInput" placeholder="Player name">
+                    <button onclick="addPlayer('white')">Add</button>
+                </div>
+                <div id="whiteRoster"></div>
+
+                <h3 style="margin: 25px 0 15px; color: #2d3748;">Black Team Roster</h3>
+                <div class="roster-input">
+                    <input type="text" id="blackPlayerInput" placeholder="Player name">
+                    <button onclick="addPlayer('black')">Add</button>
+                </div>
+                <div id="blackRoster"></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="closeAdmin()">Close</button>
+                <button class="btn btn-primary" style="margin-top: 10px; background: linear-gradient(135deg, #27ae60 0%, #229954 100%);" onclick="newGame()">Start New Game</button>
+                <button class="btn btn-primary" style="margin-top: 10px; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);" onclick="resetGame()">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            gameNumber: 1,
+            moveCount: 0,
+            currentTurn: 'white', // 'white' or 'black'
+            whiteTeam: [],
+            blackTeam: [],
+            whiteIndex: 0,
+            blackIndex: 0,
+            moveHistory: [],
+            startDate: new Date().toISOString()
+        };
+
+        // Load game state from localStorage
+        function loadGame() {
+            const saved = localStorage.getItem('officeChess');
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+            updateUI();
+        }
+
+        // Save game state to localStorage
+        function saveGame() {
+            localStorage.setItem('officeChess', JSON.stringify(gameState));
+        }
+
+        // Update the UI
+        function updateUI() {
+            // Update stats
+            document.getElementById('gameNumber').textContent = gameState.gameNumber;
+            document.getElementById('moveCount').textContent = gameState.moveCount;
+            document.getElementById('gameInfo').textContent = `Game #${gameState.gameNumber} - Move ${gameState.moveCount}`;
+            
+            // Calculate days since start
+            const daysSinceStart = Math.floor((new Date() - new Date(gameState.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+            document.getElementById('dayCount').textContent = daysSinceStart;
+
+            // Update current turn section
+            const currentTurnSection = document.getElementById('currentTurnSection');
+            const whiteTeam = gameState.whiteTeam;
+            const blackTeam = gameState.blackTeam;
+            
+            if (whiteTeam.length === 0 || blackTeam.length === 0) {
+                currentTurnSection.className = 'current-turn';
+                currentTurnSection.innerHTML = `
+                    <h2>Setup Required</h2>
+                    <div class="player-name">Add Players to Teams</div>
+                    <button class="btn btn-primary" onclick="showAdmin()">SETUP TEAMS</button>
+                `;
+            } else {
+                const isWhiteTurn = gameState.currentTurn === 'white';
+                const currentPlayer = isWhiteTurn ? whiteTeam[gameState.whiteIndex] : blackTeam[gameState.blackIndex];
+                
+                currentTurnSection.className = `current-turn ${isWhiteTurn ? 'white-turn' : ''}`;
+                currentTurnSection.innerHTML = `
+                    <h2>${isWhiteTurn ? '⚪ WHITE' : '⚫ BLACK'}'s Turn</h2>
+                    <div class="player-name">${currentPlayer}</div>
+                    <button class="btn btn-primary" onclick="showLogMove()">LOG YOUR MOVE</button>
+                `;
+            }
+
+            // Update last move
+            if (gameState.moveHistory.length > 0) {
+                const lastMove = gameState.moveHistory[gameState.moveHistory.length - 1];
+                const lastMoveSection = document.getElementById('lastMoveSection');
+                lastMoveSection.style.display = 'block';
+                
+                const timeAgo = getTimeAgo(new Date(lastMove.timestamp));
+                document.getElementById('lastMoveDetails').textContent = 
+                    `${lastMove.team === 'white' ? '⚪' : '⚫'} ${lastMove.move} - by ${lastMove.player}`;
+                document.getElementById('lastMoveTime').textContent = timeAgo;
+            }
+
+            // Update team lists
+            updateTeamList('white');
+            updateTeamList('black');
+            
+            // Update admin rosters
+            updateRosterDisplay();
+        }
+
+        function updateTeamList(team) {
+            const teamElement = document.getElementById(`${team}Team`);
+            const players = team === 'white' ? gameState.whiteTeam : gameState.blackTeam;
+            const currentIndex = team === 'white' ? gameState.whiteIndex : gameState.blackIndex;
+            
+            if (players.length === 0) {
+                teamElement.innerHTML = `
+                    <div style="padding: 20px; text-align: center; color: #a0aec0;">
+                        No players yet - Set up teams in Admin
+                    </div>
+                `;
+                return;
+            }
+
+            teamElement.innerHTML = players.map((player, index) => {
+                const isActive = (gameState.currentTurn === team && index === currentIndex);
+                return `
+                    <div class="player-item ${isActive ? 'active' : ''}">
+                        <div class="player-info">
+                            <div class="number">${index + 1}</div>
+                            <div>${player}</div>
+                        </div>
+                        ${isActive ? '<div>👈 NOW</div>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+            return `${Math.floor(seconds / 86400)} days ago`;
+        }
+
+        // Show log move modal
+        function showLogMove() {
+            if (gameState.whiteTeam.length === 0 || gameState.blackTeam.length === 0) {
+                alert('Please set up teams first in the Admin panel!');
+                return;
+            }
+
+            const modal = document.getElementById('logMoveModal');
+            const select = document.getElementById('playerSelect');
+            
+            // Populate player select with current team
+            const currentTeam = gameState.currentTurn === 'white' ? gameState.whiteTeam : gameState.blackTeam;
+            select.innerHTML = '<option value="">Select your name...</option>' + 
+                currentTeam.map(player => `<option value="${player}">${player}</option>`).join('');
+            
+            document.getElementById('moveDescription').value = '';
+            document.getElementById('playerVerified').style.display = 'none';
+            
+            modal.classList.add('active');
+        }
+
+        function closeLogMove() {
+            document.getElementById('logMoveModal').classList.remove('active');
+        }
+
+        function verifyPlayer() {
+            const select = document.getElementById('playerSelect');
+            const selectedPlayer = select.value;
+            const currentTeam = gameState.currentTurn === 'white' ? gameState.whiteTeam : gameState.blackTeam;
+            const currentIndex = gameState.currentTurn === 'white' ? gameState.whiteIndex : gameState.blackIndex;
+            const expectedPlayer = currentTeam[currentIndex];
+            
+            const verified = document.getElementById('playerVerified');
+            if (selectedPlayer === expectedPlayer) {
+                verified.style.display = 'block';
+            } else {
+                verified.style.display = 'none';
+            }
+        }
+
+        function submitMove() {
+            const playerSelect = document.getElementById('playerSelect');
+            const moveDesc = document.getElementById('moveDescription').value.trim();
+            
+            if (!playerSelect.value) {
+                alert('Please select your name');
+                return;
+            }
+            
+            if (!moveDesc) {
+                alert('Please describe your move');
+                return;
+            }
+
+            const currentTeam = gameState.currentTurn === 'white' ? gameState.whiteTeam : gameState.blackTeam;
+            const currentIndex = gameState.currentTurn === 'white' ? gameState.whiteIndex : gameState.blackIndex;
+            
+            if (playerSelect.value !== currentTeam[currentIndex]) {
+                alert(`It's ${currentTeam[currentIndex]}'s turn! Please wait for your turn.`);
+                return;
+            }
+
+            // Log the move
+            gameState.moveHistory.push({
+                team: gameState.currentTurn,
+                player: playerSelect.value,
+                move: moveDesc,
+                timestamp: new Date().toISOString(),
+                moveNumber: gameState.moveCount + 1
+            });
+
+            gameState.moveCount++;
+
+            // Advance to next player
+            if (gameState.currentTurn === 'white') {
+                gameState.whiteIndex = (gameState.whiteIndex + 1) % gameState.whiteTeam.length;
+                gameState.currentTurn = 'black';
+            } else {
+                gameState.blackIndex = (gameState.blackIndex + 1) % gameState.blackTeam.length;
+                gameState.currentTurn = 'white';
+            }
+
+            saveGame();
+            updateUI();
+            closeLogMove();
+        }
+
+        // Admin functions
+        function showAdmin() {
+            document.getElementById('adminModal').classList.add('active');
+            updateRosterDisplay();
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminModal').classList.remove('active');
+            updateUI();
+        }
+
+        function addPlayer(team) {
+            const input = document.getElementById(`${team}PlayerInput`);
+            const playerName = input.value.trim();
+            
+            if (!playerName) return;
+            
+            if (team === 'white') {
+                if (!gameState.whiteTeam.includes(playerName)) {
+                    gameState.whiteTeam.push(playerName);
+                }
+            } else {
+                if (!gameState.blackTeam.includes(playerName)) {
+                    gameState.blackTeam.push(playerName);
+                }
+            }
+            
+            input.value = '';
+            saveGame();
+            updateRosterDisplay();
+            updateUI();
+        }
+
+        function removePlayer(team, player) {
+            if (team === 'white') {
+                gameState.whiteTeam = gameState.whiteTeam.filter(p => p !== player);
+                gameState.whiteIndex = Math.min(gameState.whiteIndex, gameState.whiteTeam.length - 1);
+            } else {
+                gameState.blackTeam = gameState.blackTeam.filter(p => p !== player);
+                gameState.blackIndex = Math.min(gameState.blackIndex, gameState.blackTeam.length - 1);
+            }
+            saveGame();
+            updateRosterDisplay();
+            updateUI();
+        }
+
+        function updateRosterDisplay() {
+            const whiteRoster = document.getElementById('whiteRoster');
+            const blackRoster = document.getElementById('blackRoster');
+            
+            whiteRoster.innerHTML = gameState.whiteTeam.map(player => 
+                `<span class="player-tag">${player}<span class="remove" onclick="removePlayer('white', '${player}')">×</span></span>`
+            ).join('');
+            
+            blackRoster.innerHTML = gameState.blackTeam.map(player => 
+                `<span class="player-tag">${player}<span class="remove" onclick="removePlayer('black', '${player}')">×</span></span>`
+            ).join('');
+        }
+
+        function newGame() {
+            if (!confirm('Start a new game? This will clear all players and moves, and increment the game number.')) {
+                return;
+            }
+            
+            gameState.moveCount = 0;
+            gameState.moveHistory = [];
+            gameState.whiteIndex = 0;
+            gameState.blackIndex = 0;
+            gameState.currentTurn = 'white';
+            gameState.gameNumber++;
+            gameState.startDate = new Date().toISOString();
+            gameState.whiteTeam = [];
+            gameState.blackTeam = [];
+            
+            saveGame();
+            updateUI();
+            closeAdmin();
+        }
+
+        function resetGame() {
+            if (!confirm('Are you sure you want to reset EVERYTHING? This will reset the game counter back to 1 and clear all data.')) {
+                return;
+            }
+            
+            gameState = {
+                gameNumber: 1,
+                moveCount: 0,
+                currentTurn: 'white',
+                whiteTeam: [],
+                blackTeam: [],
+                whiteIndex: 0,
+                blackIndex: 0,
+                moveHistory: [],
+                startDate: new Date().toISOString()
+            };
+            
+            saveGame();
+            updateUI();
+            closeAdmin();
+        }
+
+        // Initialize on load
+        loadGame();
+    </script>
+</body>
+</html>
